@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awais Academy Test</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f0f2f5;margin:0;padding:15px;color:#333}
+.container{max-width:700px;margin:0 auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#2c3e50;font-size:26px}
+.subtitle{text-align:center;color:#7f8c8d;font-size:14px;margin-bottom:20px}
+.name-input{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:20px}
+.question-box{margin-bottom:18px;padding:15px;background:#fafafa;border-left:5px solid #3498db;border-radius:6px}
+.question-text{font-weight:bold;font-size:16px;margin-bottom:10px;line-height:1.5}
+.option-label{display:block;padding:9px;margin:5px 0;background:white;border:1px solid #eee;border-radius:6px;cursor:pointer;font-size:15px}
+.option-label:hover{background:#f0f7ff}
+input[type=radio]{margin-left:8px}
+.submit-btn{display:block;width:100%;padding:16px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:25px;transition:.3s}
+.submit-btn:hover{background:#219150}
+.submit-btn:active{transform:scale(.98)}
+#result-area{display:none;text-align:center;padding:30px 20px}
+.score-display{font-size:48px;font-weight:bold;color:#2c3e50;margin:15px 0}
+.status-pass{color:#27ae60;font-size:28px}
+.status-fail{color:#e74c3c;font-size:28px}
+.wrong-section{margin-top:30px;text-align:right}.wrong-item{background:#fff0f0;border:1px solid #ffbaba;border-radius:8px;padding:12px;margin-bottom:10px;text-align:right}
+.correct-text{color:#27ae60;font-weight:bold;font-size:15px}.q-num{font-weight:bold;color:#555}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="container" id="test-screen">
+<h1>Awais Academy</h1>
+<p class="subtitle">Punjab Police, PHP, SPU, Traffic Police Test 1</p>
+
+<label style="display:block;font-weight:bold;margin-bottom:8px;font-size:16px">نام لکھیں:</label>
+<input type="text" id="student-name" class="name-input" placeholder="اپنا نام یہاں لکھیں">
+
+<div id="questions-container"></div>
+
+<button class="submit-btn" onclick="finishTest()">ٹیسٹ جمع کروائیں (Submit)</button>
+</div>
+
+<div class="container" id="result-screen">
+<h2 id="res-name" style="text-align:center"></h2>
+<div class="score-display" id="final-score"></div>
+<div id="pass-fail-status"></div>
+<div class="wrong-section" id="wrong-container" style="display:none">
+<h3 style="border-bottom:2px solid #eee;padding-bottom:10px">تصحیح (Correction):</h3>
+<div id="wrong-list"></div>
+</div>
+<button class="submit-btn" style="margin-top:30px;background:#3498db" onclick="location.reload()" id="retry-btn" style="display:none">دوبارہ کوشش کریں</button>
+</div>
+
+<script>
+const quizData=[
+["پہلی وحی کے نزول کے وقت آپ ﷺ کی عمر مبارک کیا تھی؟",["چالیس سال","چالیس سال چھ ماہ","39 سال چھ ماہ","اڑتالیس سال"],1],
+["پہلی وحی میں کل کتنی آیات تھیں؟",["پانچ","سات","تین","ایک"],0],
+["\"آہ جاریہ\" کس سورۃ کو کہا جاتا ہے؟",["سورہ توبہ","سورہ زلزال","سورہ اخلاص","سورۃ الناس"],0],
+["مدینہ کی کس مسجد میں سب سے پہلے قرآن مجید پڑھا گیا؟",["مسجد قبا","مسجد بنی سالم","مسجد بنو زریق","مسجد نبوی"],2],
+["ہنو لارج کوسنی روانگی ہوتی ہے۔ بتائیں کس وقت؟",["طلوعِ آفتاب کے بعد","طلوعِ آفتاب سے پہلے","چاشت کے وقت","زوال کے وقت"],1],
+["حضرت ابوبکر صدیق کس خاندان سے تعلق رکھتے تھے؟",["بنو اسد","بنو تمیم","بنو مخروم","بنو عدی"],1],
+["حضرت آمنہ نے کس جگہ انتقال فرمایا؟",["ابواء","وزین","بدر","احد"],0],
+["غارِ حرا کو اور کیا کہتے ہیں؟",["جبلِ نور","کوہِ طور","کوہِ ثور","کوہِ مقدس"],0],
+["نصابِ زکوۃ سے کیا مراد ہے؟",["کم سے کم مقدار جس پر زکوۃ فرض ہے","ساڑھے باون تولے چاندی","ساڑھے سات تولے سونا","ساڑھے باون تولے کی قیمت"],0],
+["زرعی پیداوار کا کتنا حصہ عشر کہلاتا ہے؟",["دسویں","ہر طرح کی زرعی پیداوار کا دسواں","بیسواں","بارانی کا دسواں"],1],
+["حضرت ابراہیم علیہ السلام اپنے بیٹے اسماعیل کو قربانی کے لیے کس مقام پر لے کر گئے تھے؟",["منیٰ","عرفات","مزدلفہ","میقات"],0],
+["حج کا سب سے اہم رکن کونسا ہے؟",["قربانی دینا","منیٰ میں پانچ نمازیں پڑھنا","سعی کرنا","وقوفِ عرفات"],3],
+["شعبِ ابی طالب میں حضور ﷺ اور آپ کے اصحاب کا کتنے عرصے تک محاصرہ رہا؟",["ایک سال","دو سال","تین سال","چار سال"],2],
+["حضرت خدیجہؓ کا انتقال حضرت ابو طالب کے کتنے دن بعد ہوا؟",["3 دن","5 دن","7 دن","8 دن"],0],
+["غارِ ثور مکہ سے کتنی دور واقع ہے؟",["دو میل","تین میل","چار میل","پانچ میل"],1],
+["مدینہ منورہ میں سب سے پہلی درسگاہ کس جگہ قائم کی گئی؟",["مسجد قبا","مسجد بنو سالم","مسجد نبوی","مسجد قریظہ"],1],
+["مکہ میں سب سے پہلے کتابتِ وحی کا شرف کس کو حاصل ہوا؟",["شرجیل بن حسنہ کندی","شرجیل بن اس کندی","شرجیل بن عثمان کندی","شرجیل بن عبداللہ کندی"],0],
+["\"جانِ عم! میرے اوپر اس قدر بوجھ نہ ڈالو\" الفاظ کس کے ہیں؟",["حضرت عباس","ابوطالب","حضرت عامر","حارث"],1],
+["کس کافر نے حرمِ کعبہ میں آپ ﷺ کے گلے میں چادر ڈالی؟",["عقبہ بن ابی معیط","عقبہ بن مغیرہ","عقبہ بن قیس","عقبہ بن ابی معیط"],0],
+["سب سے پہلے مسلمانوں نے عام طور پر کس کی معیت میں نماز پڑھی؟",["حضرت حمزہ","حضرت علی","حضرت عمر","حضرت عباس"],2],
+["فرض نمازوں کی کل کتنی رکعتیں ہیں؟",["15","17","19","21"],1],
+["نمازِ جنازہ میں کتنی تکبیریں ہوتی ہیں؟",["تین","چار","پانچ","چھ"],1],
+["کنسی نماز میں سجدہ نہیں ہے؟",["نمازِ جنازہ","نمازِ کسوف","نمازِ خسوف","الف اور ج دونوں"],0],
+["وضو کب فرض ہوا؟",["ایک ہجری","دو ہجری","تین ہجری","چار ہجری"],3],
+["غزوہ بدر کس تاریخ کو ہوا؟",["13 رمضان","15 رمضان","17 رمضان","19 رمضان"],2],
+["غزوہ بدر میں مسلمانوں کی تعداد تھی؟",["313","300","330","350"],0],
+["بدر کے لغوی معنی کیا ہیں؟",["کنواں","ٹیلہ","گھاٹی","میدان"],0],
+["غزوہ خندق کب پیش آیا؟",["5 ذوالحجہ 5ھ","5 ذوالقعدہ 5ھ","5 رمضان 5ھ","5 شوال 5ھ"],1],
+["اسلام کی پہلی مسجد کون سی ہے؟",["مسجدِ قبا","مسجدِ اقصی","مسجدِ نبوی","مسجدِ نمرہ"],0],
+["مردوں میں سب سے پہلے کس نے اسلام قبول کیا؟",["حضرت عثمان","حضرت عمر","حضرت سعد","حضرت ابوبکر"],3],
+["بچوں میں سب سے پہلے کس نے اسلام قبول کیا؟",["حضرت ابوذر","حضرت بلال","حضرت سعد","حضرت علی"],3],
+["پہلی اسلامی ریاست کہاں قائم ہوئی؟",["مدینہ","مکہ","دمشق","عراق"],0],
+["ہجری کیلنڈر کس نے جاری کیا؟",["حضرت ابوبکر","حضرت عمر فاروق","حضرت عثمان","حضرت علی"],1],
+["پولیس کا محکمہ کس نے قائم کیا؟",["حضرت ابوبکر","حضرت عمر فاروق","حضرت عثمان","حضرت علی"],1],
+["خراج اور زکوۃ کا نظام کس نے شروع کیا؟",["حضرت ابوبکر","حضرت عمر فاروق","حضرت عثمان","حضرت علی"],1],
+["جیل خانہ جات کا محکمہ کس نے بنایا؟",["حضرت علی","حضرت عثمان","حضرت ابوبکر","حضرت عمر فاروق"],3],
+["قرآن میں نماز کے ساتھ کون سا رکن زیادہ آتا ہے؟",["روزہ","حج","جہاد","زکوۃ"],3],
+["حج کے لغوی معنی کیا ہیں؟",["سفر کرنا","زیارت کرنا","ارادہ کرنا یا قصد کرنا","زیارت کا ارادہ کرنا"],2],
+["ذوالحج کون سا اسلامی مہینہ ہے؟",["نواں","دسواں","گیارھواں","بارھواں"],3],
+["احرام کہاں باندھا جاتا ہے؟",["منیٰ","عرفات","مزدلفہ","میقات"],3]
+];
+
+const qContainer=document.getElementById('questions-container');
+quizData.forEach((q,i)=>{
+let div=document.createElement('div');
+div.className='question-box';
+let html=`<div class="question-text">${i+1}. ${q[0]}</div>`;
+q[1].forEach((opt,j)=>{
+html+=`<label class="option-label"><input type="radio" name="q${i}" value="${j}"> ${opt}</label>`;
+});
+div.innerHTML=html;
+qContainer.appendChild(div);
+});
+
+function finishTest(){
+const nameInput=document.getElementById('student-name').value.trim();
+if(!nameInput){alert('براہ کرم اپنا نام لکھیں!');document.getElementById('student-name').focus();return;}
+
+let score=0;
+let wrongHtml='';
+
+quizData.forEach((q,i)=>{
+const selected=document.querySelector(`input[name="q${i}"]:checked`);
+const ansVal=selected?parseInt(selected.value):-1;
+
+if(ansVal===q[2]){
+score++;
+}else{
+wrongHtml+=`
+<div class="wrong-item">
+<span class="q-num">سوال ${i+1}:</span><br>${q[0]}<br>
+<span class="correct-text">✅ صحیح جواب: ${q[1][q[2]]}</span>`;
+}
+});
+
+const pct=Math.round((score/40)*100);
+const passFail=pct>=50?
+'<div class="status-pass">🎉 آپ نے ٹیسٹ پاس کیا!</div>':
+'<div class="status-fail">😔 افسوس، آپ نے ٹیسٹ فیل کیا</div>';
+
+document.getElementById('test-screen').style.display='none';
+document.getElementById('result-screen').style.display='block';
+document.getElementById('res-name').textContent='Name: '+nameInput;
+document.getElementById('final-score').textContent=score+' / 40 ('+pct+'%)';
+document.getElementById('pass-fail-status').innerHTML=passFail;
+
+if(wrongHtml){
+document.getElementById('wrong-container').style.display='block';
+document.getElementById('wrong-list').innerHTML=wrongHtml;
+}else{
+document.getElementById('wrong-container').style.display='none';
+}
+document.getElementById('retry-btn').style.display='inline-block';
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
